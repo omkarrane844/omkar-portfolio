@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://omkar-portfolio-pwxq.netlify.app/sitemap.xml
