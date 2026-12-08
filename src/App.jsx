@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   ArrowUpRight, Github, Linkedin, Mail, Phone, MapPin, Menu, X,
   Code2, Network, Database, Monitor, ExternalLink, GraduationCap,
@@ -48,20 +48,62 @@ const skills = [
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const closeMenu = () => setMenuOpen(false)
+
+const closeMenu = () => setMenuOpen(false)
+
+// Navigate without showing # in the URL
+const navigateToSection = (event, section) => {
+  event.preventDefault()
+
+  const url = section === 'home' ? '/' : `/${section}`
+
+  window.history.pushState({}, '', url)
+
+  document.getElementById(section)?.scrollIntoView({
+    behavior: 'smooth'
+  })
+
+  closeMenu()
+}
+
+// Handle direct URLs and browser back/forward
+useEffect(() => {
+  const scrollToCurrentSection = () => {
+    const section = window.location.pathname.replace(/^\/+/, '') || 'home'
+
+    document.getElementById(section)?.scrollIntoView({
+      behavior: 'instant'
+    })
+  }
+
+  scrollToCurrentSection()
+
+  window.addEventListener('popstate', scrollToCurrentSection)
+
+  return () => {
+    window.removeEventListener('popstate', scrollToCurrentSection)
+  }
+}, [])
 
   return (
     <div className="site-shell">
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       <header className="header">
-        <a className="brand" href="#home" onClick={closeMenu}><span className="brand-mark">O</span><span>OMKAR<span className="brand-dot">.</span></span></a>
+        <a className="brand" href="/" onClick={(e) => navigateToSection(e, 'home')}><span className="brand-mark">O</span><span>OMKAR<span className="brand-dot">.</span></span></a>
         <button className="menu-toggle" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
         <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
           {['Home', 'About', 'Skills', 'Projects', 'Education', 'Contact'].map(item =>
-            <a key={item} href={`#${item.toLowerCase()}`} onClick={closeMenu}>{item}</a>
-          )}
-          <a className="nav-cta" href="#contact" onClick={closeMenu}>Let's talk <ArrowUpRight size={15} /></a>
+  <a
+    key={item}
+    href={`/${item.toLowerCase()}`}
+    onClick={(e) => navigateToSection(e, item.toLowerCase())}
+  >
+    {item}
+  </a>
+)}
+
+          <a className="nav-cta" href="/contact" onClick={(e) => navigateToSection(e, 'contact')}>Let's talk <ArrowUpRight size={15} /></a>
         </nav>
       </header>
 
@@ -74,8 +116,8 @@ function App() {
             <h2>IT Graduate <i>·</i> Aspiring Developer</h2>
             <p className="hero-text">I enjoy building practical digital solutions and exploring how software, programming, and computer networks work together.</p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#projects">Explore my work <ArrowUpRight size={17} /></a>
-              <a className="button button-ghost" href="#contact">Get in touch</a>
+              <a className="button button-primary" href="/projects" onClick={(e) => navigateToSection(e, 'projects')}>Explore my work <ArrowUpRight size={17} /></a>
+              <a className="button button-ghost" href="/contact" onClick={(e) => navigateToSection(e, 'contact')}>Get in touch</a>
               <a className="button button-ghost" href="/assets/Omkar-Arun-Rane-Resume.pdf" download="Omkar-Arun-Rane-Resume.pdf"><Download size={16} /> Download Resume</a>
             </div>
             <div className="social-row">
@@ -94,7 +136,7 @@ function App() {
             <div className="floating-card card-network"><Network size={17} /><span>Network enthusiast</span></div>
             <div className="hero-index">01 <span>— PORTFOLIO</span></div>
           </div>
-          <a className="scroll-hint" href="#about"><span>SCROLL TO EXPLORE</span><ChevronDown size={15} /></a>
+          <a className="scroll-hint" href="/about" onClick={(e) => navigateToSection(e, 'about')}><span>SCROLL TO EXPLORE</span><ChevronDown size={15} /></a>
         </section>
 
         <section className="section section-wrap" id="about">
@@ -160,7 +202,7 @@ function App() {
         </section>
       </main>
 
-      <footer className="footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">O</span><span>OMKAR<span className="brand-dot">.</span></span></a><span>Designed & built by Omkar Arun Rane · 2026</span><div><a href="https://github.com/omkarrane844" target="_blank" rel="noreferrer">GitHub</a><a href="https://www.linkedin.com/in/omkar-rane-5630ba300" target="_blank" rel="noreferrer">LinkedIn</a></div></footer>
+      <footer className="footer section-wrap"><a className="brand" href="/" onClick={(e) => navigateToSection(e, 'home')}><span className="brand-mark">O</span><span>OMKAR<span className="brand-dot">.</span></span></a><span>Designed & built by Omkar Arun Rane · 2026</span><div><a href="https://github.com/omkarrane844" target="_blank" rel="noreferrer">GitHub</a><a href="https://www.linkedin.com/in/omkar-rane-5630ba300" target="_blank" rel="noreferrer">LinkedIn</a></div></footer>
     </div>
   )
 }
